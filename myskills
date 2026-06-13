@@ -1,1 +1,125 @@
+---
+name: basic-tech-stack
+description: Use when creating, scaffolding, reviewing, or choosing dependencies for a new full-stack project that must follow the required Vue 2.7, Element UI, Vue CLI, webpack, Spring Boot 2.7, MyBatis XML, JDK 8, Maven 3.6, Dameng 8, MySQL 8, componentized frontend, clean enterprise UI style, and performance-aware backend rules.
+---
 
+# 基础技术栈
+
+## Overview
+
+Use this skill to constrain new project decisions to the approved baseline stack. Treat the versions below as hard requirements unless the user explicitly approves an exception.
+
+## Mandatory Stack
+
+| Layer | Required choices |
+| --- | --- |
+| Frontend | Vue 2.7.x, Element UI 2.x, Vue CLI, webpack, JavaScript |
+| Backend | Spring Boot 2.7.x, Spring MVC, MyBatis, JDK 8, Maven 3.6.x |
+| Database | Dameng 8 and MySQL 8 compatibility |
+
+## Default Project Rules
+
+1. Prefer a two-module layout: `frontend/` for Vue and `backend/` for Spring Boot.
+2. Keep frontend and backend build outputs separate; do not mix generated `dist/` files into backend source unless packaging explicitly requires it.
+3. Pin framework major versions in `package.json` and `pom.xml`; avoid floating major upgrades.
+4. Provide local, test, and production configuration profiles without committing secrets.
+5. Use UTF-8, LF-compatible source files, and consistent timezone handling.
+6. Add a short startup section in the project README with required JDK, Maven, Node, database, and run commands.
+
+## Frontend Constraints
+
+Use:
+- Vue 2.7.x with single-file components.
+- Element UI 2.x; do not use Element Plus.
+- Vue CLI service with webpack configuration through `vue.config.js`.
+- Vue Router 3.x and Vuex 3.x when routing or shared state is needed.
+- Axios or the existing local HTTP helper for API calls.
+- Componentized page construction with reusable business components, form components, table components, dialog components, search panels, and layout wrappers.
+
+Avoid unless the user explicitly requests an exception:
+- Vue 3, Vite, Nuxt 3, Element Plus, React, Angular, or TypeScript-only scaffolds.
+- Composition API-only architecture that makes the project feel like a Vue 3 codebase.
+- Unpinned dependency ranges for core framework packages.
+- Large single-file pages that mix API calls, state handling, table rendering, form validation, and dialog logic without extracting reusable components.
+- Introducing new open-source component libraries without explicit user approval.
+
+Prefer:
+- `src/api/`, `src/views/`, `src/components/`, `src/router/`, `src/store/`, `src/utils/`.
+- Environment files such as `.env.development`, `.env.test`, and `.env.production`.
+- Centralized request/response interceptors for token, error, timeout, and response code handling.
+- Page-specific components under each feature when they are not globally reusable; shared components under `src/components/`.
+- Consistent props/events contracts for custom components; avoid hidden cross-component coupling.
+- For specific complex features, consider mature open-source Vue 2 compatible component libraries, but first explain the use case, maintenance status, bundle-size impact, license, Vue 2 compatibility, and alternatives, then get explicit user approval before adding the dependency.
+
+## Frontend UI Style
+
+Use a common modern enterprise-product style: clean, restrained, technology-oriented, and interaction-friendly.
+
+Rules:
+- Prefer clear information hierarchy, high whitespace efficiency, predictable navigation, and consistent table/form/detail layouts.
+- Use Element UI components as the base, with light customization for spacing, color, status tags, empty states, loading states, and error states.
+- Keep colors restrained: neutral backgrounds, clear primary action color, semantic success/warning/error colors, and limited decorative gradients.
+- Make common operations efficient: search, reset, create, edit, delete, batch operations, pagination, import/export, and detail viewing should be easy to find when relevant.
+- Provide user-friendly interaction states: loading feedback, disabled states, confirmation dialogs for destructive actions, inline validation, empty data hints, and clear error messages.
+- Avoid marketing-style landing pages, oversized hero blocks, decorative cards, visual clutter, and one-off styles that do not fit enterprise management systems.
+
+## Backend Constraints
+
+Use:
+- Spring Boot 2.7.x with Java 8 source and target compatibility.
+- Maven 3.6.x compatible plugins and dependency versions.
+- MyBatis mapper interfaces plus XML mapper files for all SQL.
+- Layered packages such as `controller`, `service`, `service.impl`, `mapper`, `entity`, `dto`, `vo`, `config`, `common`.
+
+Avoid unless the user explicitly requests an exception:
+- Spring Boot 3.x, Jakarta EE imports, JDK 11+ only APIs, Gradle, Kotlin, JPA/Hibernate-first persistence, or reactive-only stacks.
+- Libraries that require Java versions higher than 8.
+- SQL strings in Java code, including controller/service string concatenation, `@Select`, `@Update`, `@Insert`, `@Delete`, MyBatis provider SQL builders, JDBC template SQL, or raw `Statement`/`PreparedStatement` usage.
+- Database operations inside loops, including per-item `select`, `insert`, `update`, or `delete` calls that can be replaced by batch queries or batch writes.
+
+Prefer:
+- REST controllers with explicit request/response DTOs.
+- Bean Validation, unified exception handling, unified response envelopes, and request logging.
+- Profile-based datasource configuration.
+- Maven Enforcer or compiler plugin settings that keep the build on Java 8.
+- Keep data access in mapper interfaces and matching XML files; Java service code should call mapper methods and contain business logic, not SQL assembly.
+- Use MyBatis dynamic SQL tags in XML for conditional queries, pagination differences, and database compatibility handling.
+- Add concise Chinese comments for important methods, non-obvious business rules, critical branches, and code paths with side effects.
+- Keep comments focused on why the logic exists or what business condition it handles; do not add empty comments that merely repeat the code.
+
+## Backend Performance Rules
+
+Always consider performance impact when designing backend APIs, service logic, and mapper SQL.
+
+Rules:
+- Avoid N+1 queries. Load related data with batch queries, joins, or explicit `in` queries where appropriate.
+- Do not perform database reads or writes inside ordinary Java loops; collect IDs or records first, then call batch mapper methods.
+- Add pagination for list APIs that can return many rows.
+- Query only required columns; avoid loading large fields or full entities when a lightweight DTO is enough.
+- Ensure frequently filtered, joined, or sorted columns have corresponding index considerations.
+- Keep remote calls, file operations, and expensive calculations outside repeated loops when they can be batched or cached.
+- For batch imports or batch updates, prefer chunked processing with transaction boundaries that balance consistency and memory usage.
+- Before adding complex logic, consider expected data volume, query count, memory use, and transaction duration.
+
+## Database Constraints
+
+Design SQL and schema for both Dameng 8 and MySQL 8 unless the user narrows the target.
+
+Rules:
+- Avoid database-specific syntax in shared mapper SQL when a portable alternative is practical.
+- Keep pagination, date functions, upsert behavior, boolean fields, and auto-increment/sequence handling isolated behind mapper/provider logic when portability differs.
+- Use explicit column lists; avoid `select *` in production queries.
+- Use snake_case table and column names, clear primary keys, indexes for query paths, and audit fields such as `created_at`, `updated_at`, `created_by`, `updated_by` when appropriate.
+- Provide migration scripts or clearly named initialization SQL for both database targets when schema is part of the task.
+
+## Security And Quality Defaults
+
+- Do not hardcode credentials, tokens, private keys, or database passwords.
+- Validate external input at controller boundaries and service boundaries where business rules require it.
+- Keep CORS, authentication, authorization, and file upload limits explicit.
+- Add focused tests for business logic, mapper SQL, and critical API behavior when implementing real features.
+- Prefer deterministic build commands: `npm run build` for frontend and `mvn test` or `mvn package` for backend.
+
+## Decision Rule
+
+If a generated project, dependency, or code pattern conflicts with this skill, revise it to the approved stack first. If a newer technology would materially help, state the tradeoff and ask for explicit user approval before using it.
